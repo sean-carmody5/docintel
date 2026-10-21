@@ -257,3 +257,45 @@ def test_a_currency_stated_as_a_symbol_is_grounded() -> None:
     c = score_field("currency", "USD", "US$", src, [], False, Weights())
     assert c.tier == "high" and "stated as us$" in c.reasons
     assert score_field("currency", "EUR", None, src, [], False, Weights()).tier != "high"
+
+
+def test_the_document_decides_whether_a_price_was_stated() -> None:
+    from docintel.extract.schema import QuotationLine
+    from docintel.verify.confidence import _repair_line
+
+    stated = QuotationLine(
+        product_name="Azimax 250", inn="azithromycin", price_per_uom=0.134, price_basis="derived"
+    )
+    notes = _repair_line(stated, "Azimax 250 is 0.134 per tablet as of this month's list")
+    assert stated.price_basis == "stated" and any("printed" in n for n in notes)
+    derived = QuotationLine(
+        product_name="X",
+        inn="y",
+        units_per_pack=30,
+        price_per_pack=0.312,
+        price_per_uom=0.0104,
+        price_basis="stated",
+    )
+    _repair_line(derived, "price per pack 0.312, 30 tablets")
+    assert derived.price_basis == "derived"
+
+
+def test_a_strength_with_no_unit_is_flagged_and_still_matches() -> None:
+    from docintel.extract.schema import QuotationLine
+    from docintel.records import Record
+    from docintel.verify.checks import strength_without_unit
+
+    assert strength_without_unit(QuotationLine(strength="5"))
+    assert not strength_without_unit(QuotationLine(strength="5 mg"))
+    common = {"source_document": "x", "source_kind": "json", "inn_normalised": "amlodipine"}
+    a = Record(
+        record_id="a:1", source_id="a", strength_normalised="5", form_normalised="tablet", **common
+    )
+    b = Record(
+        record_id="b:1",
+        source_id="b",
+        strength_normalised="5 mg",
+        form_normalised="tablet",
+        **common,
+    )
+    assert a.product_key == b.product_key

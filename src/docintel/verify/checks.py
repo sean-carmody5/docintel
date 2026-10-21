@@ -114,8 +114,18 @@ def _close(a: float, b: float, rel: float = 0.015, abs_tol: float = 0.0006) -> b
     return abs(a - b) <= max(abs_tol, rel * max(abs(a), abs(b)))
 
 
+_BARE_NUMBER = re.compile(r"^\s*\d+(?:[.,]\d+)?\s*$")
+
+
+def strength_without_unit(line: QuotationLine) -> list[Finding]:
+    """'5' is not a strength; the unit lived somewhere the model did not copy, often a key name."""
+    if line.strength and _BARE_NUMBER.match(line.strength):
+        return [("strength", "strength_no_unit", f"strength '{line.strength}' has no unit")]
+    return []
+
+
 def check_line(line: QuotationLine, document_currency: str | None) -> list[Finding]:
-    out: list[Finding] = []
+    out: list[Finding] = list(strength_without_unit(line))
     unit, pack, units = line.price_per_uom, line.price_per_pack, line.units_per_pack
 
     if unit is not None and pack is not None and units and not _close(unit * units, pack):

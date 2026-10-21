@@ -192,3 +192,29 @@ def test_a_huge_document_is_cut_for_the_model_and_says_so(tmp_path: Path) -> Non
     result = run(Pipeline(_settings(tmp_path / "out")), big, thread_id="t10")
     records = result["values"]["final_records"]
     assert any(f["code"] == "truncated_for_model" for r in records for f in r["flags"])
+
+
+def test_a_second_round_of_decisions_reaches_the_held_lines(tmp_path: Path) -> None:
+    """After the first approve the graph has finished; a later approve must still apply."""
+    pipeline = Pipeline(_settings(tmp_path))
+    checkpointer = MemorySaver()
+    result = run(pipeline, PROVIDED, thread_id="t11", checkpointer=checkpointer)
+    ids = [r["record_id"] for r in result["values"]["final_records"]]
+    first = resume(
+        pipeline,
+        thread_id="t11",
+        approved=True,
+        checkpointer=checkpointer,
+        decisions={ids[0]: "approve"},
+    )
+    assert first["promoted"] == 1 and first["held"] == len(ids) - 1
+    second = resume(
+        pipeline,
+        thread_id="t11",
+        approved=True,
+        checkpointer=checkpointer,
+        decisions={ids[0]: "approve", ids[1]: "approve", ids[2]: "reject"},
+    )
+    assert second["promoted"] == 2 and second["rejected"] == 1 and second["held"] == len(ids) - 3
+    applied = json.loads((tmp_path / "decisions_applied.json").read_text(encoding="utf-8"))
+    assert applied["decisions"][ids[1]] == "approved" and applied["decisions"][ids[2]] == "rejected"

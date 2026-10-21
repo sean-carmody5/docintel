@@ -348,9 +348,25 @@ class Pipeline:
         """
         if not state.get("approved"):
             return {"promoted": 0, "held": len(state.get("final_records", [])), "rejected": 0}
-        records = [Record.model_validate(r) for r in state.get("final_records", [])]
-        decisions = state.get("decisions") or {}
-        corrected = apply_corrections(records, state.get("corrections") or {})
+        return self.promote(
+            state.get("final_records", []),
+            state.get("decisions") or {},
+            state.get("corrections") or {},
+        )
+
+    def promote(
+        self,
+        final_records: list[dict[str, Any]],
+        decisions: dict[str, str],
+        corrections: dict[str, dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Apply corrections, then decisions; write approved.csv and final.csv.
+
+        Callable outside the graph too, so a run that has already finished can take a later
+        round of decisions for the lines that were held.
+        """
+        records = [Record.model_validate(r) for r in final_records]
+        corrected = apply_corrections(records, corrections)
         if decisions or corrected:
             for r in records:
                 d = decisions.get(r.record_id)
@@ -468,13 +484,25 @@ def resume(
 ) -> dict[str, Any]:
     graph = pipeline.build(checkpointer)
     config = {"configurable": {"thread_id": thread_id}}
+    state = graph.get_state(config)
+    if not state.next and state.values.get("final_records") is not None:
+        # The run already went through promote once. A second round of decisions for the
+        # lines that were held is applied directly; resuming a finished graph is a no-op.
+        if not approved:
+            return {
+                **state.values,
+                "promoted": 0,
+                "rejected": 0,
+                "held": len(state.values["final_records"]),
+            }
+        result = pipeline.promote(state.values["final_records"], decisions or {}, corrections or {})
+        return {**state.values, **result, "approved": True}
     payload: dict[str, Any] = {
         "approved": approved,
         "decisions": decisions or {},
         "corrections": corrections or {},
     }
-    result = graph.invoke(Command(resume=payload), config=config)
-    return dict(result)
+    return dict(graph.invoke(Command(resume=payload), config=config))
 
 
 def mermaid(pipeline: Pipeline) -> str:

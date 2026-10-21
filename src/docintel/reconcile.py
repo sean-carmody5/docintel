@@ -102,7 +102,7 @@ def find_conflicts(records: list[Record]) -> list[Conflict]:
             Conflict(
                 conflict_id=f"conflict-{len(conflicts) + 1:03d}",
                 inn_normalised=key[0],
-                strength=key[1] or None,
+                strength=next((r.strength for r in reps if r.strength), None),
                 form=key[2] or None,
                 record_ids=[r.record_id for r in members],
                 suppliers=[r.supplier_name or _root(r) for r in reps],

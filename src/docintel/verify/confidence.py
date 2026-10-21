@@ -16,7 +16,7 @@ from datetime import date
 from docintel.documents import Document, Severity
 from docintel.extract.schema import ExtractionResult, QuotationLine
 from docintel.records import KEY_FIELDS, FieldConfidence, Record, RecordFlag, Tier
-from docintel.verify.checks import Finding, check_header, check_line
+from docintel.verify.checks import Finding, _close, check_header, check_line
 from docintel.verify.grounding import ground, value_in_text
 from docintel.verify.normalise import normalise_form, normalise_inn, normalise_strength
 
@@ -206,7 +206,7 @@ def _empty_line(line: QuotationLine) -> bool:
     )
 
 
-def _repair_line(line: QuotationLine) -> list[str]:
+def _repair_line(line: QuotationLine, text: str = "") -> list[str]:
     """Repairs a person would make without thinking, recorded as notes.
 
     A concentration written into the INN belongs in the strength. A pack price follows
@@ -232,6 +232,24 @@ def _repair_line(line: QuotationLine) -> list[str]:
                 line.dosage_form = form
             notes.append(f"'{form}' moved from strength to form")
     units = line.units_per_pack
+    # The model's price_basis is a self-report. The document decides: a unit price printed in
+    # the text is stated whatever the label says; one that is not, with a pack price and a
+    # pack size to come from, is derived.
+    if text and line.price_per_uom is not None:
+        printed = value_in_text(line.price_per_uom, text)
+        if line.price_basis == "derived" and printed:
+            line.price_basis = "stated"
+            notes.append("unit price is printed in the document; basis corrected to stated")
+        elif (
+            line.price_basis == "stated"
+            and not printed
+            and line.price_per_pack is not None
+            and units
+            and value_in_text(line.price_per_pack, text)
+            and _close(line.price_per_uom, line.price_per_pack / units)
+        ):
+            line.price_basis = "derived"
+            notes.append("only the pack price is printed; basis corrected to derived")
     if line.price_per_pack is None and line.price_per_uom is not None and units:
         line.price_per_pack = float(f"{line.price_per_uom * units:.6g}")
         notes.append("pack price derived from unit price and units per pack")
@@ -349,7 +367,7 @@ def build_records(
 
     records: list[Record] = []
     for index, line in enumerate(result.lines):
-        repairs = _repair_line(line)
+        repairs = _repair_line(line, sources.primary)
         findings = check_line(line, result.currency) + header_findings
         conf: dict[str, FieldConfidence] = dict(header_conf)
         for name in LINE_FIELDS:

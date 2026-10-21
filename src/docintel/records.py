@@ -6,6 +6,7 @@ from, how sure the pipeline is of each one and why, and what to look at first.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -87,8 +88,8 @@ class Record(BaseModel):
 
     @property
     def product_key(self) -> tuple[str, str, str]:
-        return (
-            self.inn_normalised or "",
-            self.strength_normalised or "",
-            self.form_normalised or "",
-        )
+        """INN, the numbers in the strength, and form. Units are left out of the key so a
+        strength written as "5" (its unit lost in a key name) still meets "5 mg" from another
+        supplier; the conflict row shows both strengths as written."""
+        numbers = "/".join(re.findall(r"\d+(?:\.\d+)?", self.strength_normalised or ""))
+        return (self.inn_normalised or "", numbers, self.form_normalised or "")
