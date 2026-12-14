@@ -22,4 +22,5 @@ Take-home exercise: a document intelligence pipeline that extracts quotation lin
 ## Style
 
 - UK English in docs and comments. No em dashes.
+- The company that set the exercise is not named anywhere in this repository or its history, and the buyer and staff in the documents are invented. Keep it that way, in files, commit messages and anything linked from here.
 - Docs and README stay visual: Mermaid diagrams over prose where a diagram shows the mechanism.
