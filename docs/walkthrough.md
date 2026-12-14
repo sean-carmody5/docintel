@@ -46,7 +46,7 @@ Open a row by clicking it or pressing `J`. The fields are on the left, the docum
 
 Click the page to zoom. Scroll wheel or `+` and `-` zoom around the cursor, drag pans, `Fit` and `100%` do what they say, arrows move between pages.
 
-![The page viewer at 169 percent](img/review-viewer.png)
+![The page viewer at 174 percent](img/review-viewer.png)
 
 Decide with the buttons or `A`, `H`, `R`, then `J` for the next line. Pressing the same key again clears the decision. If you can read a value on the page that the pipeline could not, click the field and type it: it shows as "set by reviewer" with the original beside it, the red mark clears, and the line can be approved. Decisions and corrections stay in the browser, so closing the tab loses nothing.
 
