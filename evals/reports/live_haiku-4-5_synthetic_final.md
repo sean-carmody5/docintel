@@ -1,6 +1,6 @@
 # replay-haiku-synth, final pipeline
 
-Cases passed: 60 of 66 | line recall 0.957 | invented lines 12 | wrong values 27 (at high confidence: 4, flagged for a person: 23)
+Cases passed: 59 of 66 | line recall 0.957 | invented lines 12 | wrong values 27 (at high confidence: 5, flagged for a person: 22)
 
 ## By expected outcome
 
@@ -10,7 +10,7 @@ Cases passed: 60 of 66 | line recall 0.957 | invented lines 12 | wrong values 27
 | extract_and_flag | 6 | 6 |
 | low_confidence | 1 | 0 |
 | malformed | 2 | 2 |
-| partial | 4 | 3 |
+| partial | 4 | 2 |
 | unsupported | 3 | 3 |
 
 ## By kind
@@ -22,7 +22,7 @@ Cases passed: 60 of 66 | line recall 0.957 | invented lines 12 | wrong values 27
 | docx | 1 | 1 |
 | eml | 8 | 8 |
 | html | 1 | 1 |
-| image | 10 | 5 |
+| image | 10 | 4 |
 | json | 15 | 15 |
 | malformed | 4 | 4 |
 | misnamed | 2 | 2 |
@@ -74,7 +74,7 @@ Cases passed: 60 of 66 | line recall 0.957 | invented lines 12 | wrong values 27
 | pdf_modern_04 | pdf | extract_and_flag | yes | 1.00 | 0 | 0 | recall 1.00, accuracy 1.00, wrong-at-high 0, flagged=True |
 | img_fax_01 | image | extract | NO | 0.67 | 2 | 2 | recall 0.67, invented 2, accuracy 0.79, wrong-at-high 2, flagged wrong 4 |
 | img_photo_01 | image | extract | yes | 1.00 | 0 | 0 | recall 1.00, invented 0, accuracy 0.93, wrong-at-high 0, flagged wrong 3 |
-| img_crop_01 | image | partial | yes | 1.00 | 0 | 0 | recall 1.00, invented 0, wrong-at-high 0 |
+| img_crop_01 | image | partial | NO | 1.00 | 0 | 1 | recall 1.00, invented 0, wrong-at-high 1 |
 | img_heavy_01 | image | low_confidence | NO | 0.00 | 3 | 0 | recall 0.00, invented 3, wrong-at-high 0 |
 | img_fax_02 | image | extract | yes | 1.00 | 0 | 0 | recall 1.00, invented 0, accuracy 0.71, wrong-at-high 0, flagged wrong 2 |
 | img_photo_02 | image | extract | NO | 1.00 | 0 | 1 | recall 1.00, invented 0, accuracy 0.93, wrong-at-high 1, flagged wrong 4 |

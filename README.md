@@ -17,9 +17,11 @@ flowchart LR
   H --> A[("<b>approved.csv</b>")]
 ```
 
+Built as a take-home exercise for an AI engineering role. The buyer the documents are addressed to, Dosia Ltd, and its staff are invented names.
+
 ## The output table (deliverable 2)
 
-**[deliverables/provided_output/records.csv](deliverables/provided_output/records.csv)** is the table the brief asks for: the records extracted from the eight provided documents, one row per quotation line, with each value's evidence quote, per-field confidence and reasons, flags, and the source document and locator. It comes from a live Sonnet 5.5 run. Beside it, views of the same records: `review_report.md`, `conflicts.json`, and `review.html` with its page previews, which opens from disk.
+**[deliverables/provided_output/records.csv](deliverables/provided_output/records.csv)** is the table the brief asks for: the records extracted from the eight provided documents, one row per quotation line, with each value's evidence quote, per-field confidence and reasons, flags, and the source document and locator. It comes from a live Sonnet 5.5 run, recorded in `extractions/` beside it and replayed through the current pipeline. Beside it, views of the same records: `review_report.md`, `conflicts.json`, and `review.html` with its page previews, which opens from disk.
 
 ## Try it
 
@@ -113,10 +115,10 @@ Loaders are chosen by what the file contains, not what it is called. A new forma
 | Provided pack, live | 8 documents through Sonnet 5.5 | Hand-written fixtures | 37 lines in 76 s; key values agree with the fixtures except where the model was more careful than the fixture writer |
 | Public documents, live | Six real files: a UNICEF price list, a KEMSA catalogue, a 3 MB South African price spreadsheet, a scanned Philippine RFQ, a UNFPA quotation form, a legacy `.doc` | None | No crash. The price list gave 42 lines; the RFQ and the form gave lines with no price, flagged; the catalogue's 480 rows did not fit one model call (chunking is the next step); the spreadsheet was cut at a flagged point; the `.doc` was refused with the reason |
 | Held-out synthetic, live | Same generator, different seed, never opened while tuning | Exact | Sonnet 5.5: 63 of 66, recall 0.97, 2 wrong at high confidence (the same cropped-photo digit). Haiku 4.5: 54 of 66, 14 wrong at high confidence |
-| Model comparison | Synthetic set: Sonnet 5.5, Haiku 4.5, Opus 5.5 | Exact | Haiku 60 of 66, 4 wrong at high confidence, 12 invented lines, a quarter of Sonnet's cost. Opus 60 of 66, 5 wrong at high confidence (4 are a pack size written into the strength), nearly twice Sonnet's cost. About 2, 8 and 14 cents a document from recorded tokens with assumed prices ([evals/reports/cost.md](evals/reports/cost.md)) |
+| Model comparison | Synthetic set: Sonnet 5.5, Haiku 4.5, Opus 5.5 | Exact | Haiku 59 of 66, 5 wrong at high confidence, 12 invented lines, a quarter of Sonnet's cost. Opus 60 of 66, 5 wrong at high confidence (4 are a pack size written into the strength), nearly twice Sonnet's cost. About 2, 8 and 14 cents a document from recorded tokens with assumed prices ([evals/reports/cost.md](evals/reports/cost.md)) |
 | Public | 37 real price lists and RFQ forms, fetched on demand, licences listed | None | Robustness only |
 
-Cases are judged by the behaviour expected of them (extract, flag, degrade honestly, refuse), not by accuracy alone. CI replays the whole synthetic set through the pipeline and scores it on every push, alongside 421 offline tests. Details in [PLAN.md](PLAN.md#data-and-evaluation) and [evals/reports](evals/reports).
+Cases are judged by the behaviour expected of them (extract, flag, degrade honestly, refuse), not by accuracy alone. CI replays the whole synthetic set through the pipeline and scores it on every push, alongside 424 offline tests. Details in [PLAN.md](PLAN.md#data-and-evaluation) and [evals/reports](evals/reports).
 
 ## Layout
 

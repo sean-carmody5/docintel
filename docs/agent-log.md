@@ -13,6 +13,7 @@ Agent-generated summary of the planning and build conversation between Seán and
 - Three blind model sets (Haiku 4.5, Sonnet 5.5, Opus 5.5) replayed through the pipeline found a crash on a malformed recording and three defects in the synthetic truth; both fixed, nothing in the pipeline tuned.
 - The review page went through three designs. Seán rejected a card page as "AI generated" and a dense workstation as "20 year old software"; the third is one calm list with the source beside the fields, and every control is checked by script.
 - Seán's notes for the write-up: data residency may force open-weight models in the organisation's own environment, with Qwen VL the first candidate for scans; OCR word boxes to point at where a price was read.
+- After submission: three fixes merged, then the repository made public with the buyer and its staff replaced by invented names in every document and every commit (session 11).
 
 ## Session 1, 6 to 7 October 2026: vetting and planning
 
@@ -183,3 +184,23 @@ Replayed through the final pipeline, free: Haiku main set 60 of 66 with 4 wrong 
 **Will it snap on new documents (Seán asked).** Two tests. A torture folder of twenty odd inputs (WebP, BMP, multi-page TIFF, RTF, a unicode filename in a nested folder, a ZIP inside a ZIP, a truncated ZIP, a fake PDF, a 7z, a 25 MB text file, empty files, no extension, uppercase extension): twenty-four records, every refusal with a reason, no crash. Then six real public documents through Sonnet, blind, about $2: nothing crashed; the UNICEF price list gave 42 lines; the scanned RFQ and the UNFPA form gave lines with no price, flagged; the legacy .doc was refused; the 480-row KEMSA catalogue returned no lines because that many lines with evidence do not fit one response. Two fixes from it: text beyond about 100k tokens is cut at a flagged point rather than sent whole, and a currency stated as "US$" or "€" now grounds the ISO code. Chunked extraction is recorded as the next step.
 
 **Video (Seán recorded, agent cut).** One take on the live run, trimmed and sped to 1.61x to land at 4:55, so it sits inside the five-minute limit without being too fast to follow.
+
+## Session 11, 14 December 2026: made public
+
+This session ran on Claude Fable 5.2.
+
+**Publishing (Seán's decision).** The exercise is over and Seán wants the repository public as an example of his work, without naming the company that set it. The agent laid out the choices with a recommendation for each and Seán took the recommended one every time: keep the provided documents and rename inside them, rewrite the history rather than start a fresh one, call the buyer Dosia, merge the post-submission fixes first, and put the result in a new repository with the old one archived privately.
+
+**Names (agent's method).** The buyer in every document is Dosia Ltd, its three contacts have invented names, and its mail is on a reserved `.example` domain. The generator was renamed and the synthetic set rebuilt from it. The two provided PDFs were edited in their content streams, with word spacing recomputed on the one justified line so nothing moved. The two provided scans were repainted: the clean page registered onto each scan line by line, the scan's tone curve, blur, stroke spread and paper grain fitted there, and the new text drawn through that fit, under one percent of pixels in either image. Recorded model runs were made on the original documents; their text was renamed the same way and their files re-keyed to the new document ids. Where a model had misread a name on a degraded scan, the misreading was kept as a misreading of the new name.
+
+**Did the rename change any result (measured before committing).** No. All four recorded sets score the same on the synthetic set before and after, report for report (66, 65, 59 and 60 of 66), and the 37 records from the provided pack are identical apart from an OCR line count in an informational flag.
+
+**Post-submission fixes merged (Seán said yes).** The three faults found while preparing for the interview are in. One figure moves: Haiku's main-set replay is 59 of 66 with 5 wrong at high confidence, from 60 and 4, because a price printed on the page now scores as stated whatever the model labelled it, and one price Haiku misread on a cropped photo was printed. Sonnet and Opus are unchanged, and so are both held-out replays (63 and 54 of 66). 424 tests.
+
+**Output table (agent found, fixed).** The committed table came from Seán's live run of 9 October, whose recordings existed only in an ignored output folder, so the repository could not rebuild its own headline deliverable. They are committed beside the table, and the table is that run replayed through the pipeline as it now stands: Azimax and Dexafar are stated prices, Sanova's unitless amlodipine strength is flagged, and amlodipine appears as a fourth cross-supplier conflict.
+
+**A flaky check (agent found, fixed).** Rebuilding the synthetic set five times gave a different scanned PDF one time in five: the file-ID pin matched only one of the two forms MuPDF writes. CI could have failed on a commit that changed nothing. Its own commit.
+
+**History (Seán's decision, against the standing rule).** CLAUDE.md says never rewrite history, and Seán overrode it once for this. Every commit keeps its author, date and message and has the same replacements applied. The synthetic set in each of the twelve commits that changed it is what that commit's own generator produces once renamed; at eight of the twelve the original generator still reproduces every committed file byte for byte, which is what makes the renamed rebuilds trustworthy. At three more only a few scanned or encrypted PDFs differ, from before their IDs were pinned, and the first commit of the set predates deterministic output altogether (timestamps, random IDs, MIME boundaries), though its text files still match. The provided binaries, the page previews and the two screenshots that show a page take their final versions in every commit. Every file of every commit was then searched, inside PDFs, Office files and email attachments and by OCR on images. Old commits are therefore not byte-identical to what was submitted. The rule stands from here.
+
+**Screenshots.** Retaken, since the page viewer showed the old names at reading size.
