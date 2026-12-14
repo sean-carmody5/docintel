@@ -2,8 +2,47 @@
   "conflicts": [
     {
       "conflict_id": "conflict-001",
+      "inn_normalised": "amlodipine",
+      "strength": "5 mg",
+      "form": "tablet",
+      "record_ids": [
+        "cf997f36011e41d9:2",
+        "90f81083fbf682d1:3",
+        "b4f06b0088b82346:2",
+        "4aa7156d0ec5a78a:2"
+      ],
+      "suppliers": [
+        "FARMACEUTICA ANDINA S.A.S.",
+        "Sanova Laboratories Pvt. Ltd."
+      ],
+      "currencies": [
+        "USD",
+        "EUR"
+      ],
+      "uoms": [
+        "tablet",
+        "tablet"
+      ],
+      "units_per_pack": [
+        30,
+        30
+      ],
+      "unit_prices": [
+        0.0128,
+        0.0104
+      ],
+      "differs_in": [
+        "currency",
+        "price_per_uom",
+        "price_per_pack"
+      ],
+      "comparable": false,
+      "note": "not directly comparable: different currencies, no FX applied"
+    },
+    {
+      "conflict_id": "conflict-002",
       "inn_normalised": "amoxicillin+clavulanic acid",
-      "strength": "500 mg/125 mg",
+      "strength": "500 mg / 125 mg",
       "form": "tablet",
       "record_ids": [
         "95f7ba55bd8f0201:1",
@@ -38,9 +77,9 @@
       "note": "same currency and unit; unit prices differ by 11%"
     },
     {
-      "conflict_id": "conflict-002",
+      "conflict_id": "conflict-003",
       "inn_normalised": "dolutegravir+lamivudine+tenofovir",
-      "strength": "300 mg/300 mg/50 mg",
+      "strength": "300 mg / 300 mg / 50 mg",
       "form": "tablet",
       "record_ids": [
         "95f7ba55bd8f0201:4",
@@ -76,7 +115,7 @@
       "note": "not directly comparable: different currencies, no FX applied"
     },
     {
-      "conflict_id": "conflict-003",
+      "conflict_id": "conflict-004",
       "inn_normalised": "paracetamol",
       "strength": "500 mg",
       "form": "tablet",
@@ -125,8 +164,8 @@
         "scan_02_lowres_fax_andina_p1.png",
         "scan_03_glare_partial_andina_p1.jpg"
       ],
-      "matched_lines": 14,
-      "agreements": 85,
+      "matched_lines": 16,
+      "agreements": 98,
       "disagreements": []
     }
   ]
