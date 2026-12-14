@@ -114,12 +114,20 @@ def write_scanned_pdf(src_pdf: Path, out_path: Path, variant: str, rng: random.R
 
 
 def _pin_file_id(path: Path) -> None:
-    """MuPDF writes a time-based /ID. Replace it with a constant of the same length."""
+    """MuPDF writes a time-based /ID. Replace it with a constant.
+
+    Each half is written as hex, or as a literal string when its bytes happen to
+    allow it, so both forms are matched. The trailer follows the xref table, so a
+    change in its length moves no offset.
+    """
+    part = rb"(?:<[0-9a-fA-F]*>|\((?:\\.|[^\\()])*\))"
+    zeros = b"<" + b"0" * 32 + b">"
     data = path.read_bytes()
-
-    def fixed(m: re.Match[bytes]) -> bytes:
-        return b"/ID[<" + b"0" * len(m.group(1)) + b"><" + b"0" * len(m.group(2)) + b">]"
-
-    data, n = re.subn(rb"/ID\s*\[\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*\]", fixed, data)
+    data, n = re.subn(
+        rb"/ID\s*\[\s*" + part + rb"\s*" + part + rb"\s*\]",
+        b"/ID[" + zeros + zeros + b"]",
+        data,
+        flags=re.DOTALL,
+    )
     if n:
         path.write_bytes(data)
